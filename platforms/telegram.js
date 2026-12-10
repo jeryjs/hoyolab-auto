@@ -200,6 +200,9 @@ module.exports = class Telegram extends require("./template.js") {
 						else if (game === "gi") {
 							game = "genshin";
 						}
+						else if (game === "pp") {
+							game = "petit";
+						}
 
 						const res = await app.HoyoLab.redeemCode(game, uid, code);
 						if (!res.success) {

@@ -16,6 +16,10 @@
         enabled: false, // Set to true to enable the REST API server
         port: 8080, // Port to run the API server on
     },
+    // Optional: fetch auto-redeem codes from your own hoyoverse-api instance instead of
+    // api.ennead.cc (https://github.com/torikushiii/hoyoverse-api). A base URL, or a list
+    // tried in order, e.g. ['https://example.com/mihoyo', 'https://api.ennead.cc/mihoyo']
+    // codeApi: '',
     notifications: {
         // 'all' = notify every check-in result, 'failures' = only notify when a check-in fails, 'none' = never notify
         checkIn: 'all',
@@ -132,7 +136,7 @@
                         check: false, // NOT CURRENTLY SUPPORTED - Genshin uses a different API structure
                     },
                     hilichurl: {
-                        check: false, // Enable to auto-complete Hilichurl Machine Workshop tasks and exchange for Primogems
+                        check: false, // Enable to auto-complete Hilichurl Machine Workshop tasks and exchange for Primogems. Links your mainRegion character to the event automatically
                         redeem: true, // Auto-redeem primogem codes obtained from exchange
                     },
                     discord: {
@@ -282,6 +286,23 @@
                         // e.g userId: '123456789'
                         userId: null,
                     }
+                },
+            ],
+        },
+        {
+            id: 6,
+            active: false, // Set to true if you want to enable Petit Planet (works with the same cookie as Genshin Impact)
+            type: 'petit',
+            data: [
+                {
+                    cookie: '',
+                    redeemCode: false, // Auto-redeem codes. Multiple servers? Set mainRegion/redeemRegions below
+                    mainRegion: 'default', // Server to redeem on first, 'default' = HoYoLAB card character. See docs/REDEEM_REGIONS.md
+                    redeemRegions: [], // Extra servers to also redeem on, e.g. ['prod_official_us', 'prod_official_asia']
+                    discord: {
+                        userId: null,
+                    },
+                    allowedPlatforms: null,
                 },
             ],
         },

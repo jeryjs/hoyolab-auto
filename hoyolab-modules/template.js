@@ -111,7 +111,52 @@ module.exports = class HoyoLab {
 					refreshCookie: parsedCookie.refreshCookie,
 					allowedPlatforms: account.allowedPlatforms ?? null
 				});
+
 				break;
+			}
+
+			if (this.#name === "petit") {
+				const { redeemCode, mainRegion, redeemRegions } = account;
+				if (redeemCode && typeof redeemCode !== "boolean") {
+					throw new app.Error({
+						message: t("Invalid check provided for HoyoLab expected boolean."),
+						args: {
+							redeemCode,
+							type: typeof redeemCode
+						}
+					});
+				}
+				if (mainRegion !== undefined && typeof mainRegion !== "string") {
+					throw new app.Error({
+						message: t("Invalid mainRegion provided for HoyoLab expected string."),
+						args: {
+							mainRegion
+						}
+					});
+				}
+				if (redeemRegions !== undefined && (!Array.isArray(redeemRegions) || redeemRegions.some(i => typeof i !== "string"))) {
+					throw new app.Error({
+						message: t("Invalid redeemRegions provided for HoyoLab expected array of strings."),
+						args: {
+							redeemRegions
+						}
+					});
+				}
+
+				const parsedCookie = this.#parseCookie(account.cookie);
+				this.#data.push({
+					cookie: parsedCookie.cookie,
+					ltuid: parsedCookie.ltuid,
+					refreshCookie: parsedCookie.refreshCookie,
+					redeemCode: parsedCookie.codeRedeem !== false ? redeemCode : parsedCookie.codeRedeem,
+					redeemCodeConfigured: redeemCode,
+					mainRegion: mainRegion ?? "default",
+					redeemRegions: redeemRegions ?? [],
+					discord: account.discord ?? null,
+					allowedPlatforms: account.allowedPlatforms ?? null
+				});
+
+				continue;
 			}
 
 			const { redeemCode, shopStatus, dailiesCheck, weekliesCheck, dailyLotteryCheck } = account;
@@ -286,7 +331,8 @@ module.exports = class HoyoLab {
 			genshin: "GenshinImpact",
 			starrail: "StarRail",
 			nap: "ZenlessZoneZero",
-			tot: "TearsOfThemis"
+			tot: "TearsOfThemis",
+			petit: "PetitPlanet"
 		};
 
 		return nameMap[this.name] || this.name;
@@ -632,11 +678,13 @@ module.exports = class HoyoLab {
 			case "os_euro":
 			case "prod_gf_eu":
 			case "prod_official_eur":
+			case "prod_official_eu":
 				return "EU";
 			case "usa01":
 			case "os_usa":
 			case "prod_gf_us":
 			case "prod_official_usa":
+			case "prod_official_us":
 				return "NA";
 			default:
 				return t("Unknown");
